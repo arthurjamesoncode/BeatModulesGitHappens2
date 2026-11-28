@@ -1,36 +1,73 @@
+import { useState } from "react";
 import { PixelButton } from "@pxlkit/ui-kit";
 import promptBoxImg from "../../assets/prompt-box.png";
 import "./OptionSelect.css";
 
+type OptionDetails = { animation_path?: string; label: string };
+type OptionChoice = string | OptionDetails;
+
 export interface OptionSelectProps {
 	prompt: string;
-	options?: string[];
+	idle_animation_path?: string;
+	options?: OptionChoice[];
 	onSelect?: (option: string, index: number) => void;
 }
 
 export default function OptionSelect({
 	prompt,
+	idle_animation_path,
 	options = [],
 	onSelect,
 }: OptionSelectProps) {
-	const buttons = Array.from({ length: 4 }, (_, index) =>
-		options[index] ?? `Option ${index + 1}`,
+	const buttons: OptionDetails[] = Array.from({ length: 4 }, (_, index) => {
+		const option = options[index];
+		if (typeof option === "string") {
+			return { label: option };
+		}
+		return option ?? { label: `Option ${index + 1}` };
+	});
+	const [hoveredOptionIndex, setHoveredOptionIndex] = useState<number | null>(
+		null,
 	);
+	const animationPath =
+		hoveredOptionIndex === null
+			? idle_animation_path
+			: buttons[hoveredOptionIndex]?.animation_path ?? idle_animation_path;
 
 	return (
 		<section className="option-select" aria-label="Choose an option">
 			<div className="prompt-box">
-				<img src={promptBoxImg} alt="Prompt Box" />
-				<span className="prompt-text">{prompt}</span>
+				<img className="prompt-box-background" src={promptBoxImg} alt="" />
+				<div className="prompt-content">
+					{animationPath && (
+						<img className="option-animation" src={animationPath} alt="" />
+					)}
+					<span className="prompt-text">{prompt}</span>
+				</div>
 			</div>
-			<div className="options-container">
+			<div
+				className="options-container"
+				onMouseLeave={() => setHoveredOptionIndex(null)}
+				onBlur={(event) => {
+					if (
+						!(event.relatedTarget instanceof Node) ||
+						!event.currentTarget.contains(event.relatedTarget)
+					) {
+						setHoveredOptionIndex(null);
+					}
+				}}
+			>
 				{buttons.map((option, index) => (
 					<PixelButton
 						key={index}
 						type="button"
-						onClick={() => onSelect?.(option, index)}
+						onClick={() => onSelect?.(option.label, index)}
+						onMouseEnter={() => setHoveredOptionIndex(index)}
+						onFocus={() => setHoveredOptionIndex(index)}
+						tone="gold"
+						variant="soft"
 					>
-						{option}
+						{option.label}
 					</PixelButton>
 				))}
 			</div>
