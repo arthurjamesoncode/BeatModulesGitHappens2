@@ -12,6 +12,8 @@
   flex-direction: column;
   width: 100%;
   min-height: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
   box-sizing: border-box;
   padding: clamp(1rem, 3vw, 2rem);
   border: 3px solid #08060d;

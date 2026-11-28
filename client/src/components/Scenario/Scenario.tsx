@@ -13,6 +13,9 @@ type ScenarioStep = {
 interface ScenarioProps {
 	scenario: ScenarioKey;
 	animationPath: string;
+	isScenarioComplete: boolean;
+	onEarnXp: (amount: number) => void;
+	onComplete: (scenario: ScenarioKey) => void;
 	onBack: () => void;
 }
 
@@ -72,7 +75,13 @@ const steps: Record<Exclude<ScenarioKey, "Anxious">, ScenarioStep[]> = {
 	],
 };
 
-function BreathingExercise({ onComplete }: { onComplete: () => void }) {
+function BreathingExercise({
+	onBreathComplete,
+	onComplete,
+}: {
+	onBreathComplete: () => void;
+	onComplete: () => void;
+}) {
 	const [running, setRunning] = useState(false);
 	const [phase, setPhase] = useState<"Breathe in" | "Breathe out">("Breathe in");
 	const [seconds, setSeconds] = useState(5);
@@ -117,6 +126,7 @@ function BreathingExercise({ onComplete }: { onComplete: () => void }) {
 			setPhase("Breathe in");
 			const nextBreaths = breaths + 1;
 			setBreaths(nextBreaths);
+			onBreathComplete();
 			if (nextBreaths >= 4) {
 				setRunning(false);
 				onComplete();
@@ -124,7 +134,7 @@ function BreathingExercise({ onComplete }: { onComplete: () => void }) {
 		}, 1000);
 
 		return () => window.clearTimeout(timer);
-	}, [running, seconds, phase, breaths, onComplete, playCatPurr]);
+	}, [running, seconds, phase, breaths, onBreathComplete, onComplete, playCatPurr]);
 
 	useEffect(
 		() => () => {
@@ -159,14 +169,43 @@ function BreathingExercise({ onComplete }: { onComplete: () => void }) {
 	);
 }
 
-export default function Scenario({ scenario, animationPath, onBack }: ScenarioProps) {
+export default function Scenario({
+	scenario,
+	animationPath,
+	isScenarioComplete,
+	onEarnXp,
+	onComplete,
+	onBack,
+}: ScenarioProps) {
 	const [stepIndex, setStepIndex] = useState(0);
 	const [journal, setJournal] = useState<Record<number, string>>({});
 	const [breathingComplete, setBreathingComplete] = useState(false);
+	const earnedSteps = useRef(new Set<number>());
 	const isAnxious = scenario === "Anxious";
 	const currentSteps = isAnxious ? [] : steps[scenario];
 	const isLastStep = isAnxious ? breathingComplete : stepIndex === currentSteps.length - 1;
+	const completionLabel = isScenarioComplete
+		? "Finish"
+		: `Complete (+${isAnxious ? 20 : 30} XP)`;
 	const handleBreathingComplete = useCallback(() => setBreathingComplete(true), []);
+	const handleBreathComplete = useCallback(() => {
+		if (!isScenarioComplete) onEarnXp(10);
+	}, [isScenarioComplete, onEarnXp]);
+	const finishScenario = () => {
+		if (!isAnxious && !isScenarioComplete && !earnedSteps.current.has(stepIndex)) {
+			earnedSteps.current.add(stepIndex);
+			onEarnXp(10);
+		}
+		onComplete(scenario);
+		onBack();
+	};
+	const advanceStep = () => {
+		if (!isScenarioComplete && !earnedSteps.current.has(stepIndex)) {
+			earnedSteps.current.add(stepIndex);
+			onEarnXp(10);
+		}
+		setStepIndex((index) => index + 1);
+	};
 
 	return (
 		<section className="scenario" aria-live="polite">
@@ -181,7 +220,10 @@ export default function Scenario({ scenario, animationPath, onBack }: ScenarioPr
 
 				<div className="scenario-content">
 					{isAnxious ? (
-						<BreathingExercise onComplete={handleBreathingComplete} />
+						<BreathingExercise
+							onBreathComplete={handleBreathComplete}
+							onComplete={handleBreathingComplete}
+						/>
 					) : (
 						<>
 							<div className="scenario-progress" aria-label={`Step ${stepIndex + 1} of ${currentSteps.length}`}>
@@ -219,18 +261,18 @@ export default function Scenario({ scenario, animationPath, onBack }: ScenarioPr
 					)}
 					{!isAnxious && (
 						isLastStep ? (
-							<PixelButton type="button" tone="gold" variant="soft" onClick={onBack}>
-								Finish
+							<PixelButton type="button" tone="gold" variant="soft" onClick={finishScenario}>
+								{completionLabel}
 							</PixelButton>
 						) : (
-							<PixelButton type="button" tone="gold" variant="soft" onClick={() => setStepIndex((index) => index + 1)}>
-								Next
+							<PixelButton type="button" tone="gold" variant="soft" onClick={advanceStep}>
+								{isScenarioComplete ? "Next" : "Next (+10 XP)"}
 							</PixelButton>
 						)
 					)}
 					{isAnxious && breathingComplete && (
-						<PixelButton type="button" tone="gold" variant="soft" onClick={onBack}>
-							Finish
+						<PixelButton type="button" tone="gold" variant="soft" onClick={finishScenario}>
+							{completionLabel}
 						</PixelButton>
 					)}
 				</footer>
