@@ -1,0 +1,55 @@
+.progress-hud {
+	position: absolute;
+	top: 1rem;
+	left: 50%;
+	display: grid;
+	gap: 0.35rem;
+	width: min(100%, 300px);
+	margin: 0;
+	padding: 1rem 1.25rem;
+	border: 2px solid #08060d;
+	border-radius: 10px;
+	background: #fff7dd;
+	color: #08060d;
+	text-align: left;
+	box-sizing: border-box;
+	transform: translateX(-50%);
+	z-index: 2;
+}
+
+.progress-hud-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 0.85rem;
+	font-weight: 800;
+}
+
+.level-badge {
+	padding: 0.15rem 0.5rem;
+	border-radius: 999px;
+	background: #d6a84b;
+}
+
+.xp-track {
+	height: 10px;
+	overflow: hidden;
+	border: 1px solid #08060d;
+	border-radius: 999px;
+	background: #e5e4e7;
+}
+
+.xp-track span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: #79b58a;
+	transition: width 250ms ease;
+}
+
+.xp-next-level {
+	color: #6b6375;
+	font-size: 0.7rem;
+	line-height: 1.2;
+}
