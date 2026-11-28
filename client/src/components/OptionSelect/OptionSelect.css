@@ -1,65 +1,76 @@
-/* Match the class name used in OptionSelect.tsx */
 .option-select {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  width: 80%;
-  height: 90%;
-  gap: 0.75rem;
-}
-
-.prompt-box {
-  position: relative;
-  isolation: isolate;
-  width: min(80vw, 600px);
-  aspect-ratio: 16 / 9;
-}
-
-.prompt-box-background {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.prompt-content {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 2rem;
+  width: min(90vw, 760px);
+  max-height: 90vh;
+  z-index: 1;
+}
+
+.option-select-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 520px;
   box-sizing: border-box;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 3px solid #08060d;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 10px 10px 0 rgba(8, 6, 13, 0.22);
+  color: var(--text-h);
+}
+
+.option-select-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.option-select-kicker {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #6b6375;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .option-animation {
   flex: 0 0 auto;
-  width: clamp(56px, 15vw, 128px);
-  max-width: 28%;
-  height: auto;
+  width: clamp(72px, 16vw, 130px);
+  height: clamp(72px, 16vw, 130px);
   object-fit: contain;
   pointer-events: none;
 }
 
 .prompt-text {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font-family: var(--heading);
-  font-size: 2rem;
-  font-weight: 400;
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1;
   color: var(--text-h);
 }
 
 .options-container {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  flex: 1;
   gap: 1rem;
   width: 100%;
-  max-width: 600px;
+  padding-top: 1rem;
+  border-top: 1px solid #d8d4dc;
+}
+
+@media (max-width: 600px) {
+  .option-select-card {
+    min-height: min(620px, 86vh);
+  }
+
+  .options-container {
+    grid-template-columns: 1fr;
+  }
 }
